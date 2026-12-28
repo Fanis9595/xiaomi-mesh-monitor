@@ -1,0 +1,12 @@
+# Personal data: never commit
+config/known.json
+data/
+secrets/
+backup/
+*.bin
+*_cert_sha256.txt
+
+# Python
+__pycache__/
+*.pyc
+*.tmp
