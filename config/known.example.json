@@ -1,36 +1,38 @@
 {
- "_σημείωση": "Αντέγραψε αυτό το αρχείο ως known.json και βάλε τα δικά σου. Όλα τα παρακάτω είναι ΠΑΡΑΔΕΙΓΜΑΤΑ.",
- "_routers": "Το ΠΡΩΤΟ router είναι το κύριο (αυτό στο modem/ONT). Οι υπόλοιποι είναι κόμβοι mesh. macs: οι MAC του router (για να μη φαίνεται σαν συσκευή).",
+ "_note": "Copy this file as known.json and fill in your own values. Everything below is an EXAMPLE.",
+ "_routers": "The FIRST router is the main one (connected to the modem/ONT). The rest are mesh nodes. macs: the router's own MACs (so it does not show up as a device).",
  "routers": [
-  {"key": "main", "name": "Σαλόνι", "role": "κύριο router", "ip": "192.168.31.1", "macs": ["AA:BB:CC:00:00:01"]},
-  {"key": "kitchen", "name": "Κουζίνα", "role": "mesh", "ip": "192.168.31.20", "macs": ["AA:BB:CC:00:00:02"]},
-  {"key": "bedroom", "name": "Υπνοδωμάτιο", "role": "mesh", "ip": null, "macs": ["AA:BB:CC:00:00:03"], "parent": "kitchen"}
+  {"key": "main", "name": "Living room", "role": "main router", "ip": "192.168.31.1", "macs": ["AA:BB:CC:00:00:01"]},
+  {"key": "kitchen", "name": "Kitchen", "role": "mesh", "ip": "192.168.31.20", "macs": ["AA:BB:CC:00:00:02"]},
+  {"key": "bedroom", "name": "Bedroom", "role": "mesh", "ip": null, "macs": ["AA:BB:CC:00:00:03"], "parent": "kitchen"}
  ],
- "_routers_extra": "ip: null = τη βρίσκει μόνη της. parent: από ποιον κόμβο πιάνει (αν όχι από τον προηγούμενο). legacy_tls: true μόνο για παλιά router που αρνούνται το κανονικό HTTPS (π.χ. AX1800). mesh_signal: false αν ο κόμβος δεν εμφανίζεται ποτέ στον χάρτη του mesh.",
+ "_routers_extra": "ip: null = found automatically. parent: which node it connects through (if not the previous one). legacy_tls: true only for old routers that refuse normal HTTPS (e.g. AX1800). mesh_signal: false if the node never appears on the mesh map.",
 
- "_home_assistant": "Προαιρετικά. Αν δεν έχεις Home Assistant, σβήσε τις 3 γραμμές.",
+ "_home_assistant": "Optional. If you do not have Home Assistant, delete these 3 lines.",
  "home_assistant": "192.168.31.50",
  "home_assistant_mac": "AA:BB:CC:00:00:10",
  "home_assistant_host": "AA:BB:CC:00:00:11",
 
- "line": {"down_mbps": 300, "up_mbps": 100, "provider": "Πάροχος"},
+ "line": {"down_mbps": 300, "up_mbps": 100, "provider": "ISP"},
 
- "_watch": "Συσκευές που θέλεις να ξέρεις αν είναι μέσα. always_on: πρέπει να είναι πάντα ανοιχτή. no_ping: δεν απαντά σε ping (firewall).",
+ "_watch": "Devices you want to know are home. always_on: must always be on. no_ping: does not answer ping (firewall).",
  "watch": [
   {"name": "Mini PC", "mac": "AA:BB:CC:00:00:11", "ip": "192.168.31.60", "always_on": true, "no_ping": true}
  ],
 
- "_wired": "Συσκευές με καλώδιο σε κόμβο mesh (το κύριο router τις δείχνει λάθος ως Wi-Fi): MAC → key του router.",
+ "_wired": "Devices wired to a mesh node (the main router wrongly shows them as Wi-Fi): MAC → router key.",
  "wired": {},
 
- "_people": "Άτομα: μαζεύει τις συσκευές που το όνομά τους ξεκινά με το όνομα του ατόμου (π.χ. «Nikos iPhone»).",
+ "_people": "People: groups devices whose name starts with the person's name (e.g. “Nikos iPhone”).",
  "people": ["Nikos", "Maria"],
 
- "_forget": "Παλιές MAC που δεν θέλεις να βλέπεις στη λίστα «Εκτός».",
+ "_forget": "Old MACs you do not want to see in the “Offline” list.",
  "forget": [],
 
+ "_language": "The app language is chosen from the “•••” menu (English / Ελληνικά).",
+
  "devices": {
-  "AA:BB:CC:00:00:01": "Router σαλονιού",
+  "AA:BB:CC:00:00:01": "Living room router",
   "AA:BB:CC:00:00:20": "Nikos iPhone",
   "AA:BB:CC:00:00:21": "Maria Laptop",
   "AA:BB:CC:00:00:22": "Smart TV"

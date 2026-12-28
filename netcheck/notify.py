@@ -11,6 +11,8 @@ import json
 import urllib.error
 import urllib.request
 
+from . import i18n
+
 KEEP_DAYS = 30                       # πόσο θυμόμαστε ότι ειδοποιήσαμε για μια MAC
 TITLE = "Δίκτυο: νέα συσκευή"
 
@@ -59,7 +61,7 @@ def prune(sent: dict, now: dt.datetime) -> dict:
 def message(devices: list[dict]) -> str:
     lines = []
     for d in devices[:5]:
-        name = d.get("name") or "χωρίς όνομα"
+        name = d.get("name") or i18n.tr("χωρίς όνομα")
         where = ", ".join(p for p in (d.get("via_name"), d.get("band"), d.get("ip")) if p)
         lines.append(f"{name} ({where})" if where else name)
     if len(devices) > 5:
@@ -93,4 +95,4 @@ def phone_services(host: str, token: str) -> list[str]:
 def send(host: str, token: str, service: str, text: str, title: str = TITLE) -> None:
     if not service.startswith("mobile_app_"):
         raise NotifyError("άγνωστη υπηρεσία ειδοποίησης")
-    _call(host, token, "POST", f"/api/services/notify/{service}", {"title": title, "message": text})
+    _call(host, token, "POST", f"/api/services/notify/{service}", {"title": i18n.tr(title), "message": i18n.tr(text)})

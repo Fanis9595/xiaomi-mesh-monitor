@@ -16,7 +16,7 @@ import tkinter.font as tkfont
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))      # τρέχει με -I, που δεν βάζει μόνο του τον φάκελο του αρχείου
 
-from netcheck import details, logic, notify, observations, overview, run, secret, theme  # noqa: E402
+from netcheck import details, i18n, logic, notify, observations, overview, run, secret, theme  # noqa: E402
 
 ICON = ROOT / "diktyo.ico"
 LOCK = ROOT / "data" / "diktyo.lock"
@@ -111,6 +111,8 @@ class Dash:
             ctypes.windll.shcore.SetProcessDpiAwareness(1)
         except Exception:
             pass
+        i18n.set_lang(run.load_json(UI, {}).get("lang") or "en")   # προεπιλογή: αγγλικά· ελληνικά από το «•••»
+        i18n.install_tk_hook()
         self.w = tk.Tk()
         self.w.title("Δίκτυο")
         self.w.configure(bg=BG)
@@ -265,7 +267,7 @@ class Dash:
         key = (size, weight, family)
         fnt = self._fonts.get(key) or self._fonts.setdefault(key, tkfont.Font(root=self.w, font=self.f(size, weight, family)))
         lim = self.s(maxw)
-        t = " ".join((t or "").split())
+        t = " ".join((i18n.tr(t) or "").split())
         if fnt.measure(t) <= lim:
             return t
         while t and fnt.measure(t + "…") > lim:
@@ -415,6 +417,7 @@ class Dash:
         m.add_command(label="     Κωδικός router", command=self.password_dialog, state="normal" if idle else "disabled")
         m.add_command(label=("✓  " if run.HA_TOKEN.exists() and run.read_config().get("ha_notify") else "     ") + "Ειδοποιήσεις στο κινητό",
                       command=self.notify_dialog, state="normal" if idle else "disabled")
+        m.add_command(label="     English / Ελληνικά", command=self.toggle_lang)
         m.add_separator()
         m.add_command(label="     Κλείσιμο", command=self.close)
         try:
@@ -613,8 +616,8 @@ class Dash:
         need = 29 * len(rows) + (30 if status in ("nokey", "badpass", "cert", "error") else 0)
         for name, st, txt in rows:                         # πόσο θα πιάσουν οι προειδοποιήσεις που πάνε σε δική τους γραμμή
             txt = txt.replace(" · ", ", ")
-            if st in (logic.WARN, logic.BAD) and self.fit(txt, 13, w - 150) != txt:
-                need += 22 + (20 if self.fit(txt, 13, w) != txt else 0)
+            if st in (logic.WARN, logic.BAD) and self.fit(txt, 13, w - 150) != i18n.tr(txt):
+                need += 22 + (20 if self.fit(txt, 13, w) != i18n.tr(txt) else 0)
         people = (r.get("devices") or {}).get("people") or {}
         if yy + 96 + need > 838 - 8:                       # δεν χωράνε όλα στην κάρτα: οι προειδοποιήσεις έχουν προτεραιότητα
             people = {}
@@ -636,11 +639,11 @@ class Dash:
             lab = self.text(x, yy, name, 14, INK, "bold")
             txt, col = txt.replace(" · ", ", "), MUTED if st in (logic.OK, logic.GREY) else COL[st]
             room = w - self.width(lab) - 16
-            if st in (logic.WARN, logic.BAD) and self.fit(txt, 13, room) != txt:
+            if st in (logic.WARN, logic.BAD) and self.fit(txt, 13, room) != i18n.tr(txt):
                 # προειδοποίηση που δεν χωράει: σε δική της γραμμή, ολόκληρη, για να μη χαθεί η οδηγία
                 self.c.create_text(self.s(x), self.s(yy + 22), text=self.fit(txt, 13, w * 1.9), fill=col, font=self.f(13),
                                    anchor="nw", width=self.s(w))
-                yy += 22 + (20 if self.fit(txt, 13, w) != txt else 0)
+                yy += 22 + (20 if self.fit(txt, 13, w) != i18n.tr(txt) else 0)
             else:
                 self.text(x + w, yy + 1, self.fit(txt, 13, room), 13, col, anchor="ne")
             yy += 29
@@ -910,6 +913,12 @@ class Dash:
         tk.Label(d, text="Μαζί, όλες οι συσκευές του (αν μία ήταν μέσα, μετράει):", bg=PANEL, fg=MUTED, font=self.f(12)).pack(anchor="w", pady=(self.s(12), 0))
         self.timeline(d, {x["mac"] for x in devs})
 
+    def toggle_lang(self) -> None:
+        lang = i18n.set_lang("el" if i18n.LANG == "en" else "en")
+        self.save_ui(lang=lang)
+        self.w.title("Δίκτυο")
+        self.render()
+
     def toggle_auto(self) -> None:
         self.auto = not self.auto
         self.save_ui(auto=self.auto)
@@ -947,7 +956,7 @@ class Dash:
         if "uptime_days" in rt:
             lines.append(f"Router: {rt['uptime_days']} μέρες χωρίς διακοπή")
         self.w.clipboard_clear()
-        self.w.clipboard_append("\n".join(lines))
+        self.w.clipboard_append("\n".join(i18n.tr(x) for x in lines))
         self.status, self.status_ok = "✓ Η σύνοψη αντιγράφηκε (Ctrl+V για επικόλληση)", True
         self.render()
 
@@ -1074,7 +1083,7 @@ class Dash:
             "Μία φορά για κάθε συσκευή. Κάθε έλεγχος το κοιτάει (και ο αυτόματος, αν είναι ανοιχτός).\n\n"
             "Κλειδί: στο Home Assistant → το προφίλ σου (κάτω αριστερά) → Ασφάλεια →\n"
             "«Μακροχρόνια διακριτικά πρόσβασης» → Δημιουργία. Αντέγραψέ το εδώ.\n"
-            "Φυλάγεται κρυπτογραφημένο από τα Windows. Στέλνεται μόνο στο Home Assistant (.72).", fg=MUTED, size=12).pack(anchor="w", pady=(self.s(6), self.s(12)))
+            "Φυλάγεται κρυπτογραφημένο από τα Windows. Στέλνεται μόνο στη διεύθυνση του Home Assistant από το known.json.", fg=MUTED, size=12).pack(anchor="w", pady=(self.s(6), self.s(12)))
         e = tk.Entry(d, show="•", width=44, font=self.f(14), relief="flat", bg=BG, fg=INK, insertbackground=LAMP,
                      highlightthickness=1, highlightbackground=MUTED, highlightcolor=LAMP)
         e.pack(anchor="w", fill="x", ipady=self.s(4))

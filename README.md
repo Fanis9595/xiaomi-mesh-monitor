@@ -8,7 +8,7 @@ A **read-only** Windows desktop dashboard for **Xiaomi mesh Wi-Fi routers**. At 
 - whether an unknown device has joined.
 
 > Independent project, not affiliated with Xiaomi. It uses the same local API that the router's own admin page uses.
-> **The user interface is in Greek** (window title «Δίκτυο» = "Network"). The code and config are easy to follow.
+> **The app opens in English.** Greek is also available: **«•••» → English / Ελληνικά**.
 
 ## Features
 
@@ -57,7 +57,7 @@ Other models with the same MiWiFi web API will probably work too, but they are u
    ```powershell
    pyw -X utf8 diktyo.py
    ```
-4. In the **«•••»** menu → **«Κωδικός router»** ("router password"), enter the router admin password. Without it, the app only uses ping and the ARP table.
+4. In the **«•••»** menu → **Router password**, enter the router admin password. Without it, the app only uses ping and the ARP table.
 
 Tests (no router or network needed):
 
@@ -69,6 +69,7 @@ Do the same for the other `tests\test_*.py` files.
 
 ## Notes
 
+- Language: English by default; Greek from **«•••» → English / Ελληνικά** (remembered in `data/ui.json`).
 - Xiaomi's mesh "signal grade" (0/1/2) is **not** dBm. Only 0 is treated as a problem.
 - The device signal is reported in half-dB: dBm ≈ signal/2 − 100.
 
@@ -146,6 +147,7 @@ License: MIT.
 | `netcheck\notify.py` | ειδοποίηση στο κινητό μέσω Home Assistant |
 | `netcheck\speed.py` | speedtest |
 | `netcheck\theme.py` | όλα τα χρώματα |
+| `netcheck\i18n.py` | αγγλικά / ελληνικά |
 | `tests\` | τα τεστ |
 
 ## Τεστ
@@ -159,7 +161,8 @@ py -X utf8 tests\test_logic.py
 
 ## Όρια
 
-- Μόνο **ελληνικά** και μόνο **Windows**.
+- Μόνο **Windows**.
+- Ανοίγει στα **αγγλικά**. Για ελληνικά: «•••» → **English / Ελληνικά** (το θυμάται).
 - Ο «βαθμός» σήματος του mesh (0/1/2) που δίνει η Xiaomi **δεν** είναι dBm. Μόνο το 0 θεωρείται πρόβλημα.
 - Το σήμα των συσκευών έρχεται σε μισά dB: dBm ≈ signal/2 − 100.
 
