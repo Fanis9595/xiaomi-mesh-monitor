@@ -1266,7 +1266,8 @@ class Dash:
 def main() -> int:
     if not take_lock():
         try:
-            ctypes.windll.user32.MessageBoxW(0, "Το «Δίκτυο» είναι ήδη ανοιχτό.", "Δίκτυο", 0x40)
+            i18n.set_lang(run.load_json(UI, {}).get("lang") or "en")
+            ctypes.windll.user32.MessageBoxW(0, i18n.tr("Το «Δίκτυο» είναι ήδη ανοιχτό."), i18n.tr("Δίκτυο"), 0x40)
         except Exception:
             pass
         return 0

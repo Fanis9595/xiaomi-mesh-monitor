@@ -7,6 +7,8 @@ A **read-only** Windows desktop dashboard for **Xiaomi mesh Wi-Fi routers**. At 
 - which devices have a weak signal;
 - whether an unknown device has joined.
 
+![Mesh Monitor: one sentence on top, the mesh path, devices per node, speed and who is home (example data)](docs/screenshot.png)
+
 > Independent project, not affiliated with Xiaomi. It uses the same local API that the router's own admin page uses.
 > **The app opens in English.** Greek is also available: **«•••» → English / Ελληνικά**.
 
@@ -43,21 +45,64 @@ Other models with the same MiWiFi web API will probably work too, but they are u
 
 ## Requirements
 
-- **Windows 10/11.** It uses DPAPI and the Windows ICMP API.
-- **Python 3.12+** and **Pillow**:
-  ```powershell
-  py -m pip install pillow
-  ```
+- **Windows 10/11** (it uses DPAPI and the Windows ICMP API), **Python 3.12+** and **Pillow**.
 
-## Quick start
+## First run, step by step
 
-1. Download the code: green **Code** button → **Download ZIP**, then unzip it.
-2. Copy `config/known.example.json` to `config/known.json`. Put your **main router first**, then the mesh nodes (name, IP, MAC). You can also name your devices (MAC → name).
-3. Run the app:
+1. **Download** the code: green **Code** button → **Download ZIP**, then unzip it anywhere.
+2. **Install** Python 3.12+ from [python.org](https://www.python.org/downloads/) and then Pillow:
+   ```powershell
+   py -m pip install pillow
+   ```
+3. **Create your config:** copy `config\known.example.json` to `config\known.json`.
+   If your main router is not at `192.168.31.1` (the Xiaomi default), change the `"ip"` of the first router.
+4. **Find your routers automatically** (read-only; it asks for the router admin password and does not save it):
+   ```powershell
+   py -X utf8 tools\find_routers.py
+   ```
+   It prints a ready `"routers"` block with every mesh node's name and MAC, in mesh order.
+   Paste it into `config\known.json` in place of the example `"routers"` block.
+5. **Open the app:**
    ```powershell
    pyw -X utf8 diktyo.py
    ```
-4. In the **«•••»** menu → **Router password**, enter the router admin password. Without it, the app only uses ping and the ARP table.
+   (Tip: make a desktop shortcut to `pyw.exe -X utf8 "<folder>\diktyo.py"` with `diktyo.ico` as its icon.)
+6. **Save the password in the app:** **«•••» → Router password**. Use the **admin password of the router's web page**
+   (the one you use at `http://192.168.31.1`), **not** the Wi-Fi password. All mesh nodes use the same one.
+   Without it the app still works, but only with ping and the ARP table (fewer details).
+7. **Name your devices:** click a device in the list → type a name → **Save**. Unknown devices are the ones without a name.
+
+**Optional:**
+- **Home Assistant:** set `home_assistant` (its IP) and `home_assistant_mac` in `known.json`.
+  Then **«•••» → Phone notifications** shows, step by step, how to create the token, and sends a test message.
+- **Watched devices** (e.g. a PC that must always be on): the `watch` list in `known.json`.
+- **Automatic check** every 10 minutes: **«•••» → Automatic check**.
+
+## How a check works
+
+Press **Check now** (or F5). Within a few seconds the app:
+1. pings the internet (1.1.1.1, 8.8.8.8), tests DNS, pings every router and Home Assistant,
+   and gently pings the local network so that Windows lists every device in its ARP table;
+2. logs in to the **main router** over HTTPS (pinned certificate), reads the status, the device list, the mesh map and
+   the Wi-Fi signal of each device, and logs out;
+3. only if the main router accepted the password and the node answers: reads each **mesh node**'s status and its own Wi-Fi devices;
+4. turns all this into colours and one sentence at the top, and keeps a small history in `data\` (7 days),
+   used by the 24-hour / 7-day strips in the device and internet windows.
+
+The speedtest runs **only** when you press **Speedtest**.
+
+## Troubleshooting
+
+| You see | What to do |
+|---|---|
+| "known.json cannot be read…" | `config\known.json` is missing or has a typo (a missing comma or quote). Start again from `known.example.json`. |
+| "The router rejected the password…" | The app deleted the saved password. Enter the right one again from **«•••» → Router password**. |
+| "The router showed a different certificate…" | Normal after a **reset or firmware update** you did yourself: delete `data\router_cert_sha256.txt` (or `data\<key>_cert_sha256.txt` for a node) and check again. If you did not reset or update anything, do not delete it. |
+| A node shows **✕** (not answering) | Check its power and cable; restart it from the router's own page or app if needed. Nodes after it in the chain depend on it. |
+| A node shows **?** or grey | No measurement this time (no password, or the mesh map did not include it). Older models such as the AX1800 never appear on the map: set `"mesh_signal": false` for them (`find_routers.py` does it for you). |
+| AX1800 (RA67) cannot be read | Add `"legacy_tls": true` to that node (`find_routers.py` does it for you). It is still HTTPS, only with an older cipher. |
+| "Cloudflare asked us to wait a few minutes" | Too many speedtests in a row. Wait a few minutes. |
+| "Mesh Monitor is already open." | Only one window runs at a time. Look for it in the taskbar. |
 
 Tests (no router or network needed):
 
@@ -81,7 +126,7 @@ License: MIT.
 
 Ένα απλό παράθυρο για τα Windows που σου λέει με μία ματιά αν το **Xiaomi mesh** του σπιτιού σου είναι εντάξει:
 ποιο router απαντά, πόσο καλά «πιάνει» ο ένας κόμβος τον άλλον, ποιες συσκευές είναι μέσα, ποια έχει αδύναμο σήμα
-και αν μπήκε κάποια άγνωστη.
+και αν μπήκε κάποια άγνωστη. (Η εικόνα πιο πάνω έχει ψεύτικα, ενδεικτικά στοιχεία.)
 
 **Μόνο διαβάζει.** Δεν αλλάζει ρυθμίσεις, δεν κάνει επανεκκινήσεις, δεν ανοίγει θύρες και δεν στέλνει τίποτα έξω από το σπίτι σου.
 Η μόνη εξαίρεση είναι το speedtest, και αυτό μόνο όταν το πατήσεις εσύ.
@@ -110,18 +155,26 @@ License: MIT.
   - **Δοκιμασμένα:** RD23 (AX3000T) ως κύριο και κόμβος, RD03 v2 (κινέζικη έκδοση) ως κόμβος, RA67 (AX1800) ως κόμβος.
   - Άλλα μοντέλα με το ίδιο API μάλλον δουλεύουν, αλλά δεν έχουν δοκιμαστεί.
 
-## Εγκατάσταση
+## Εγκατάσταση, βήμα βήμα
 
 1. Κατέβασε τον φάκελο: πράσινο κουμπί **Code** → **Download ZIP**, και αποσυμπίεσέ τον.
-2. Αντέγραψε το `config\known.example.json` ως `config\known.json` και άλλαξε:
-   - τα **router σου**: όνομα, IP και MAC, με το κύριο πρώτο·
-   - όσες **συσκευές** θέλεις να έχουν όνομα (MAC → όνομα).
-   Τα υπόλοιπα είναι προαιρετικά.
-3. Άνοιξε την εφαρμογή:
+2. Αντέγραψε το `config\known.example.json` ως `config\known.json`. Αν το κύριο router δεν είναι στο `192.168.31.1`, άλλαξε το `"ip"` του πρώτου.
+3. **Βρες τα router σου αυτόματα** (μόνο ανάγνωση· ζητά τον κωδικό διαχείρισης και δεν τον κρατά):
+   ```powershell
+   py -X utf8 tools\find_routers.py
+   ```
+   Τυπώνει έτοιμο το κομμάτι `"routers"` με όνομα και MAC κάθε κόμβου, με τη σειρά του mesh. Βάλ' το στο `config\known.json`.
+4. Άνοιξε την εφαρμογή:
    ```powershell
    pyw -X utf8 diktyo.py
    ```
-4. Από το «•••» → **Κωδικός router**, γράψε τον κωδικό διαχείρισης του router. Χωρίς κωδικό η εφαρμογή βλέπει λιγότερα (μόνο ping και ARP).
+5. Από το «•••» → **Router password** (ή «Κωδικός router» στα ελληνικά), γράψε τον κωδικό **της σελίδας διαχείρισης** του router,
+   **όχι** του Wi-Fi. Ο ίδιος ισχύει για όλους τους κόμβους. Χωρίς κωδικό η εφαρμογή βλέπει λιγότερα (μόνο ping και ARP).
+6. Δώσε ονόματα στις συσκευές: κλικ σε συσκευή → όνομα → **Αποθήκευση**.
+7. Για ελληνικά: «•••» → **English / Ελληνικά**.
+
+**Αν κάτι δεν πάει καλά:** δες τον πίνακα **Troubleshooting** πιο πάνω. Το πιο συχνό: μετά από reset ή ενημέρωση του router
+σβήνεις το `data\router_cert_sha256.txt`, μόνο αν το reset το έκανες εσύ.
 
 ## Ασφάλεια: πώς προσέχει
 
@@ -148,6 +201,7 @@ License: MIT.
 | `netcheck\speed.py` | speedtest |
 | `netcheck\theme.py` | όλα τα χρώματα |
 | `netcheck\i18n.py` | αγγλικά / ελληνικά |
+| `tools\find_routers.py` | βρίσκει τα router και τους κόμβους για το `known.json` |
 | `tests\` | τα τεστ |
 
 ## Τεστ
